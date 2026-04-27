@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HA Store | فخامة التسوق</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --black: #1a1a1a;
+            --white: #ffffff;
+            --gray: #f4f4f4;
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background-color: var(--white); color: var(--black); overflow-x: hidden; scroll-behavior: smooth; }
+
+        .container { width: 92%; max-width: 1200px; margin: 0 auto; }
+        .btn { padding: 12px 25px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; transition: var(--transition); text-decoration: none; display: inline-block; text-align: center; }
+        .btn-gold { background: var(--gold); color: white; }
+        .btn-gold:hover { background: #b8962d; transform: translateY(-3px); }
+        .btn-black { background: var(--black); color: white; }
+
+        header { padding: 15px 0; background: var(--black); color: white; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        nav { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: bold; color: var(--gold); }
+
+        .hero {
+            height: 60vh;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1350&q=80');
+            background-size: cover; background-position: center;
+            display: flex; align-items: center; text-align: center; color: white;
+        }
+        .hero h1 { font-size: 2.5rem; margin-bottom: 20px; color: var(--gold); }
+
+        .section-title { text-align: center; margin: 40px 0; font-size: 1.8rem; position: relative; }
+        .section-title::after { content: ''; width: 50px; height: 3px; background: var(--gold); position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); }
+
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 50px; }
+        .product-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: var(--transition); border: 1px solid #eee; }
+        .product-card:hover { transform: translateY(-5px); }
+        .product-card img { width: 100%; height: 220px; object-fit: cover; }
+        .product-info { padding: 15px; text-align: center; }
+        .price { color: var(--gold); font-weight: bold; font-size: 1.2rem; margin: 8px 0; }
+
+        #cart-section { background: var(--gray); padding: 40px 0; }
+        .cart-container { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #ddd; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
+        
+        .order-form { max-width: 600px; margin: 0 auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 0 20px rgba(0,0,0,0.08); }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.9rem; }
+        .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 1rem; outline: none; }
+        .form-group input:focus, .form-group select:focus { border-color: var(--gold); }
+
+        .summary-box { background: #fffdf5; padding: 15px; border-radius: 8px; border: 1px dashed var(--gold); margin-top: 15px; }
+        .total-final { font-size: 1.3rem; font-weight: bold; border-top: 1px solid #eee; padding-top: 8px; margin-top: 8px; color: var(--black); }
+
+        .whatsapp-float { position: fixed; bottom: 25px; left: 25px; background: #25d366; color: white; width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 1000; }
+
+        #admin-panel { display: none; padding: 30px 0; background: #f8f9fa; min-height: 100vh; }
+        .admin-card { background: white; padding: 15px; border-radius: 10px; margin-bottom: 12px; border-right: 4px solid var(--gold); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        
+        #success-msg { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 15px; box-shadow: 0 0 40px rgba(0,0,0,0.4); z-index: 2000; text-align: center; width: 85%; max-width: 350px; }
+    </style>
+</head>
+<body>
+
+    <div id="store-view">
+        <header>
+            <div class="container nav">
+                <div class="logo">HA STORE</div>
+                <button id="admin-login-btn" class="btn btn-gold" style="display: none; padding: 5px 15px;" onclick="toggleAdmin()">لوحة التحكم</button>
+            </div>
+        </header>
+
+        <section class="hero">
+            <div class="container">
+                <h1>فخامة تليق بك</h1>
+                <p>توصيل سريع لجميع الولايات الجزائيرية</p>
+                <a href="#products" class="btn btn-gold">اكتشف المنتجات</a>
+            </div>
+        </section>
+
+        <section class="container" id="products">
+            <h2 class="section-title">منتجاتنا المختارة</h2>
+            <div class="product-grid" id="product-list"></div>
+        </section>
+
+        <section id="cart-section">
+            <div class="container">
+                <h2 class="section-title">طلب الشراء</h2>
+                <div class="cart-container" id="cart-items">
+                    <p style="text-align: center; color: #777;">السلة فارغة، اختر منتجاً أولاً</p>
+                </div>
+                
+                <div class="order-form">
+                    <div class="form-group">
+                        <label>الاسم واللقب</label>
+                        <input type="text" id="cust-name" placeholder="مثال: صالح بوعلام">
+                    </div>
+                    <div class="form-group">
+                        <label>رقم الهاتف</label>
+                        <input type="tel" id="cust-phone" placeholder="0XXXXXXXXX">
+                    </div>
+                    <div class="form-group">
+                        <label>الولاية (توصيل لـ 58 ولاية)</label>
+                        <select id="cust-state" onchange="updateTotals()">
+                            <option value="" data-fee="0">اختر ولايتك</option>
+                            <option value="01-أدرار" data-fee="800">01-أدرار</option>
+                            <option value="02-الشلف" data-fee="500">02-الشلف</option>
+                            <option value="03-الأغواط" data-fee="600">03-الأغواط</option>
+                            <option value="04-أم البواقي" data-fee="500">04-أم البواقي</option>
+                            <option value="05-باتنة" data-fee="500">05-باتنة</option>
+                            <option value="06-بجاية" data-fee="500">06-بجاية</option>
+                            <option value="07-بسكرة" data-fee="600">07-بسكرة</option>
+                            <option value="08-بشار" data-fee="800">08-بشار</option>
+                            <option value="09-البليدة" data-fee="400">09-البليدة</option>
+                            <option value="10-البويرة" data-fee="400">10-البويرة</option>
+                            <option value="11-تمنراست" data-fee="1200">11-تمنراست</option>
+                            <option value="12-تبسة" data-fee="600">12-تبسة</option>
+                            <option value="13-تلمسان" data-fee="600">13-تلمسان</option>
+                            <option value="14-تيارت" data-fee="500">14-تيارت</option>
+                            <option value="15-تيزي وزو" data-fee="400">15-تيزي وزو</option>
+                            <option value="16-الجزائر" data-fee="350">16-الجزائر</option>
+                            <option value="17-الجلفة" data-fee="500">17-الجلفة</option>
+                            <option value="18-جيجل" data-fee="500">18-جيجل</option>
+                            <option value="19-سطيف" data-fee="450">19-سطيف</option>
+                            <option value="20-سعيدة" data-fee="600">20-سعيدة</option>
+                            <option value="21-سكيكدة" data-fee="500">21-سكيكدة</option>
+                            <option value="22-سيدي بلعباس" data-fee="600">22-سيدي بلعباس</option>
+                            <option value="23-عنابة" data-fee="500">23-عنابة</option>
+                            <option value="24-قالمة" data-fee="500">24-قالمة</option>
+                            <option value="25-قسنطينة" data-fee="450">25-قسنطينة</option>
+                            <option value="26-المدية" data-fee="400">26-المدية</option>
+                            <option value="27-مستغانم" data-fee="600">27-مستغانم</option>
+                            <option value="28-المسيلة" data-fee="500">28-المسيلة</option>
+                            <option value="29-معسكر" data-fee="600">29-معسكر</option>
+                            <option value="30-ورقلة" data-fee="700">30-ورقلة</option>
+                            <option value="31-وهران" data-fee="550">31-وهران</option>
+                            <option value="32-البيض" data-fee="700">32-البيض</option>
+                            <option value="33-إليزي" data-fee="1200">33-إليزي</option>
+                            <option value="34-برج بوعريريج" data-fee="450">34-برج بوعريريج</option>
+                            <option value="35-بومرداس" data-fee="350">35-بومرداس</option>
+                            <option value="36-الطارف" data-fee="600">36-الطارف</option>
+                            <option value="37-تندوف" data-fee="1500">37-تندوف</option>
+                            <option value="38-تيسمسيلت" data-fee="500">38-تيسمسيلت</option>
+                            <option value="39-الوادي" data-fee="700">39-الوادي</option>
+                            <option value="40-خنشلة" data-fee="600">40-خنشلة</option>
+                            <option value="41-سوق أهراس" data-fee="600">41-سوق أهراس</option>
+                            <option value="42-تيبازة" data-fee="400">42-تيبازة</option>
+                            <option value="43-ميلة" data-fee="500">43-ميلة</option>
+                            <option value="44-عين الدفلى" data-fee="450">44-عين الدفلى</option>
+                            <option value="45-النعامة" data-fee="700">45-النعامة</option>
+                            <option value="46-عين تموشنت" data-fee="600">46-عين تموشنت</option>
+                            <option value="47-غرداية" data-fee="700">47-غرداية</option>
+                            <option value="48-غليزان" data-fee="600">48-غليزان</option>
+                            <option value="49-تميمون" data-fee="1000">49-تميمون</option>
+                            <option value="50-برج باجي مختار" data-fee="1500">50-برج باجي مختار</option>
+                            <option value="51-أولاد جلال" data-fee="650">51-أولاد جلال</option>
+                            <option value="52-بني عباس" data-fee="1000">52-بني عباس</option>
+                            <option value="53-عين صالح" data-fee="1200">53-عين صالح</option>
+                            <option value="54-عين قزام" data-fee="1500">54-عين قزام</option>
+                            <option value="55-تقرت" data-fee="750">55-تقرت</option>
+                            <option value="56-جانت" data-fee="1500">56-جانت</option>
+                            <option value="57-المغير" data-fee="700">57-المغير</option>
+                            <option value="58-المنيعة" data-fee="800">58-المنيعة</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>العنوان الدقيق</label>
+                        <input type="text" id="cust-address" placeholder="اسم البلدية أو الحي">
+                    </div>
+
+                    <div class="summary-box">
+                        <div style="display: flex; justify-content: space-between;"><span>ثمن السلع:</span> <span id="subtotal">0 دج</span></div>
+                        <div style="display: flex; justify-content: space-between;"><span>ثمن التوصيل:</span> <span id="delivery-fee">0 دج</span></div>
+                        <div class="total-final" style="display: flex; justify-content: space-between;"><span>الإجمالي:</span> <span id="final-total">0 دج</span></div>
+                    </div>
+                    
+                    <button class="btn btn-black" style="width: 100%; margin-top: 20px; font-size: 1.1rem;" onclick="submitOrder()">تأكيد الطلب (WhatsApp)</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="admin-panel">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>قائمة الطلبات</h2>
+                <button class="btn btn-black" onclick="toggleAdmin()">رجوع</button>
+            </div>
+            <div id="orders-list"></div>
+        </div>
+    </div>
+
+    <div id="success-msg">
+        <h2 style="color: #25d366;">شكراً لك!</h2>
+        <p>تم تجهيز طلبك، سنقوم بفتح الواتساب لإكمال العملية.</p>
+        <button class="btn btn-gold" style="margin-top: 15px;" onclick="location.reload()">موافق</button>
+    </div>
+
+    <a href="https://wa.me/213665871240" class="whatsapp-float" target="_blank">
+        <svg viewBox="0 0 32 32" width="30" fill="white"><path d="M16 0c-8.837 0-16 7.163-16 16 0 2.825 0.733 5.476 2.016 7.787l-2.016 7.373 7.545-1.98c2.25 1.22 4.825 1.916 7.555 1.916 8.837 0 16-7.163 16-16s-7.163-16-16-16zm9.063 22.683c-0.373 1.051-1.859 1.916-2.564 2.043-0.679 0.124-1.547 0.224-2.521-0.104-0.407-0.137-0.932-0.315-1.564-0.584-2.683-1.144-4.421-3.864-4.555-4.043-0.135-0.179-1.096-1.456-1.096-2.779 0-1.323 0.693-1.972 0.941-2.24 0.248-0.268 0.541-0.335 0.723-0.335 0.181 0 0.361 0.003 0.519 0.01 0.165 0.007 0.388-0.063 0.605 0.457 0.224 0.537 0.768 1.872 0.835 2.007 0.067 0.135 0.112 0.291 0.022 0.47-0.09 0.179-0.135 0.291-0.268 0.447l-0.403 0.489c-0.135 0.156-0.276 0.326-0.12 0.593 0.156 0.268 0.693 1.144 1.488 1.848 1.024 0.909 1.889 1.192 2.161 1.327 0.271 0.135 0.429 0.112 0.586-0.067 0.156-0.179 0.671-0.783 0.851-1.051 0.179-0.268 0.358-0.224 0.605-0.135 0.248 0.09 1.564 0.737 1.833 0.872 0.268 0.135 0.447 0.201 0.513 0.313 0.067 0.112 0.067 0.648-0.306 1.699z"></path></svg>
+    </a>
+
+    <script>
+        const MY_PHONE = "213665871240";
+        const products = [
+            { id: 1, name: "ساعة كلاسيك ملكية", price: 9800, img: "https://images.unsplash.com/photo-1524592091214-8c97af1c0db4?w=500" },
+            { id: 2, name: "عطر العود الذهبي", price: 5400, img: "https://images.unsplash.com/photo-1541643600914-78b084683601?w=500" },
+            { id: 3, name: "نظارات شمسية فاخرة", price: 3500, img: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=500" }
+        ];
+
+        let cart = [];
+        let orders = JSON.parse(localStorage.getItem('ha_orders')) || [];
+
+        function renderProducts() {
+            document.getElementById('product-list').innerHTML = products.map(p => `
+                <div class="product-card">
+                    <img src="${p.img}">
+                    <div class="product-info">
+                        <h3>${p.name}</h3>
+                        <div class="price">${p.price} دج</div>
+                        <button class="btn btn-black" onclick="addToCart(${p.id})">إضافة للسلة</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(id) {
+            const p = products.find(x => x.id === id);
+            const exists = cart.find(x => x.id === id);
+            if(exists) exists.qty++; else cart.push({...p, qty: 1});
+            renderCart();
+            updateTotals();
+            document.getElementById('cart-section').scrollIntoView();
+        }
+
+        function renderCart() {
+            const c = document.getElementById('cart-items');
+            if(cart.length === 0) { c.innerHTML = '<p style="text-align:center">السلة فارغة</p>'; return; }
+            c.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <span>${item.name} (x${item.qty})</span>
+                    <span>${item.price * item.qty} دج</span>
+                </div>
+            `).join('');
+        }
+
+        function updateTotals() {
+            const sub = cart.reduce((a, b) => a + (b.price * b.qty), 0);
+            const select = document.getElementById('cust-state');
+            const fee = parseInt(select.options[select.selectedIndex]?.dataset.fee || 0);
+            document.getElementById('subtotal').innerText = sub + " دج";
+            document.getElementById('delivery-fee').innerText = fee + " دج";
+            document.getElementById('final-total').innerText = (sub + fee) + " دج";
+        }
+
+        function submitOrder() {
+            const n = document.getElementById('cust-name').value;
+            const p = document.getElementById('cust-phone').value;
+            const s = document.getElementById('cust-state').value;
+            const a = document.getElementById('cust-address').value;
+
+            if(!n || p.length < 10 || !s || cart.length === 0) { alert("يرجى التأكد من كتابة الاسم والهاتف واختيار الولاية"); return; }
+
+            const sub = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+            const fee = parseInt(document.getElementById('cust-state').options[document.getElementById('cust-state').selectedIndex].dataset.fee);
+            const total = sub + fee;
+
+            // حفظ محلي للأرشفة
+            orders.push({ id: Date.now(), name: n, phone: p, state: s, address: a, items: [...cart], total: total });
+            localStorage.setItem('ha_orders', JSON.stringify(orders));
+
+            // نص الرسالة
+            let msg = `*طلب جديد من HA Store*%0A`;
+            msg += `--------------------------%0A`;
+            msg += `*الزبون:* ${n}%0A`;
+            msg += `*الهاتف:* ${p}%0A`;
+            msg += `*الولاية:* ${s}%0A`;
+            msg += `*العنوان:* ${a}%0A`;
+            msg += `--------------------------%0A`;
+            msg += `*الطلبية:*%0A`;
+            cart.forEach(i => msg += `- ${i.name} (x${i.qty})%0A`);
+            msg += `--------------------------%0A`;
+            msg += `*المجموع الإجمالي:* ${total} دج`;
+
+            document.getElementById('success-msg').style.display = 'block';
+            setTimeout(() => {
+                window.open(`https://wa.me/${MY_PHONE}?text=${msg}`, '_blank');
+            }, 1500);
+        }
+
+        // كشف لوحة التحكم بالرابط ?admin
+        if(window.location.search.includes('admin')) {
+            document.getElementById('admin-login-btn').style.display = 'block';
+        }
+
+        function toggleAdmin() {
+            const s = document.getElementById('store-view'), a = document.getElementById('admin-panel');
+            if(a.style.display === 'none' || !a.style.display) {
+                a.style.display = 'block'; s.style.display = 'none'; renderOrders();
+            } else {
+                a.style.display = 'none'; s.style.display = 'block';
+            }
+        }
+
+        function renderOrders() {
+            const list = document.getElementById('orders-list');
+            if(orders.length === 0) { list.innerHTML = '<p style="text-align:center">لا يوجد طلبات حالياً</p>'; return; }
+            list.innerHTML = orders.slice().reverse().map((o, idx) => `
+                <div class="admin-card">
+                    <h4>الزبون: ${o.name} (${o.total} دج)</h4>
+                    <p>الموقع: ${o.state} - ${o.address}</p>
+                    <p>المنتجات: ${o.items.map(i => i.name).join(' + ')}</p>
+                    <div style="margin-top:10px">
+                        <a href="tel:${o.phone}" class="btn btn-gold" style="padding:3px 10px; font-size:0.8rem">اتصال</a>
+                        <button onclick="deleteOrder(${orders.length - 1 - idx})" class="btn btn-black" style="padding:3px 10px; font-size:0.8rem; background:red">حذف</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteOrder(i) { if(confirm('هل تريد حذف هذا الطلب من السجل؟')) { orders.splice(i,1); localStorage.setItem('ha_orders', JSON.stringify(orders)); renderOrders(); } }
+
+        renderProducts();
+    </script>
+</body>
+</html>
